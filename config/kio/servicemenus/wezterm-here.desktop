@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=inode/directory;
+Actions=OpenWezTermHere
+# "Actions" alt menüsüne değil, doğrudan sağ tık menüsüne koy
+X-KDE-Priority=TopLevel
+
+[Desktop Action OpenWezTermHere]
+Name=Open Terminal Here
+Name[tr]=Terminali Burada Aç
+Icon=utilities-terminal
+# EGL_PLATFORM=wayland bazı uygulamalardan (ör. Tauri/WebKitGTK) Dolphin'e miras kalabiliyor;
+# WezTerm X11'de çalışırken NVIDIA EGL bununla Wayland yoluna girip çöküyor (pencere anında kapanır)
+Exec=env -u EGL_PLATFORM wezterm start --cwd %f

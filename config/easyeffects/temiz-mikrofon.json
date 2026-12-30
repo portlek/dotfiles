@@ -1,0 +1,52 @@
+{
+    "input": {
+        "blocklist": [],
+        "plugins_order": ["filter#0", "deepfilternet#0", "compressor#0", "limiter#0"],
+        "filter#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "type": "High-pass",
+            "mode": "RLC (BT)",
+            "slope": "x2",
+            "frequency": 80.0,
+            "gain": 0.0,
+            "quality": 0.0,
+            "width": 4.0,
+            "balance": 0.0
+        },
+        "deepfilternet#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "model": "DeepFilterNet",
+            "mono-processing": false,
+            "attenuation-limit": 100.0,
+            "min-processing-threshold": -15.0,
+            "max-erb-processing-threshold": 35.0,
+            "max-df-processing-threshold": 35.0,
+            "min-processing-buffer": 0,
+            "post-filter-beta": 0.0
+        },
+        "compressor#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "mode": "Downward",
+            "attack": 10.0,
+            "release": 150.0,
+            "threshold": -24.0,
+            "ratio": 3.0,
+            "knee": -6.0,
+            "makeup": 6.0
+        },
+        "limiter#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "mode": "Herm Thin",
+            "threshold": -1.0,
+            "gain-boost": false
+        }
+    }
+}

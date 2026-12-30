@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "start-menu-keep-focus",
+        "Name": "Start Menu Keep Focus",
+        "Description": "Başlat menüsü açıkken yeni açılan pencereler odağı alıp menüyü kapatmasın",
+        "Version": "1.0",
+        "License": "MIT",
+        "EnabledByDefault": false
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js",
+    "KPackageStructure": "KWin/Script"
+}

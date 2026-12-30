@@ -1,0 +1,74 @@
+{
+  "version": 4,
+  "lines": [
+    [
+      {
+        "id": "5",
+        "type": "git-branch",
+        "color": "magenta"
+      },
+      {
+        "id": "3c8de4ed-2036-44c0-bcf8-d20c542b420a",
+        "type": "separator"
+      },
+      {
+        "id": "1",
+        "type": "model",
+        "color": "cyan"
+      },
+      {
+        "id": "2",
+        "type": "separator"
+      },
+      {
+        "id": "82452989-73ab-49fe-a46e-468ac0dc4383",
+        "type": "context-bar"
+      },
+      {
+        "id": "4",
+        "type": "separator"
+      },
+      {
+        "id": "e3f1a6c2-5b7d-4c8e-9a1f-2d6b8c4e7f30",
+        "type": "session-usage"
+      },
+      {
+        "id": "b9d2c4a7-1e3f-4a6b-8c5d-7f0e2a9b3c61",
+        "type": "separator"
+      },
+      {
+        "id": "76301aa6-15b8-4f76-bc0d-70141b0e2408",
+        "type": "weekly-usage"
+      },
+      {
+        "id": "a994db53-6cbc-42b0-90d1-ed2aa69ec1c3",
+        "type": "separator"
+      }
+    ],
+    [],
+    []
+  ],
+  "flexMode": "full",
+  "compactThreshold": 60,
+  "colorLevel": 2,
+  "defaultPaddingSide": "both",
+  "inheritSeparatorColors": false,
+  "globalBold": false,
+  "gitCacheTtlSeconds": 5,
+  "terminalWidthCacheTtlSeconds": 5,
+  "customCommandCacheTtlSeconds": 0,
+  "minimalistMode": false,
+  "powerline": {
+    "enabled": false,
+    "separators": [
+      ""
+    ],
+    "separatorInvertBackground": [
+      false
+    ],
+    "startCaps": [],
+    "endCaps": [],
+    "autoAlign": false,
+    "continueThemeAcrossLines": false
+  }
+}

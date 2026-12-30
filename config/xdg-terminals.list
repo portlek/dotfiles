@@ -1,0 +1,2 @@
+# xdg-terminal-exec: Terminal=true uygulamalar (gio launch, arch-update vb.) bu terminalde açılır
+org.wezfurlong.wezterm.desktop

@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Videoları ffmpeg ile sıkıştırır; her video için yanına <ad>-compressed.<uzantı> yazar
+# (öncekinin üstüne). Dolphin'de sağ tık > "Video Sıkıştır" bunu çalıştırır.
+#
+#   video-compress <video>...            bu terminalde
+#   video-compress --window <video>...   yeni bir terminal penceresinde (sağ tık menüsü)
+#
+# Ayarlar (ortam değişkeni):
+#   VIDEO_COMPRESS_CODEC   libx264
+#   VIDEO_COMPRESS_CRF     28       (büyüdükçe dosya küçülür, kalite düşer; 23 ≈ görünür kayıp yok)
+#   VIDEO_COMPRESS_SUFFIX  -compressed
+set -uo pipefail
+
+CODEC="${VIDEO_COMPRESS_CODEC:-libx264}"
+CRF="${VIDEO_COMPRESS_CRF:-28}"
+SUFFIX="${VIDEO_COMPRESS_SUFFIX:--compressed}"
+
+self="$(readlink -f "${BASH_SOURCE[0]}")"
+
+if [[ ${1:-} == --window ]]; then
+    shift
+    (($#)) || exit 0
+    # Pencere iş bitince kapanmasın diye VIDEO_COMPRESS_WAIT ile sonda Enter beklenir
+    export VIDEO_COMPRESS_WAIT=1
+    if command -v xdg-terminal-exec >/dev/null; then
+        exec xdg-terminal-exec "$self" "$@"
+    elif command -v wezterm >/dev/null; then
+        exec wezterm start -- "$self" "$@"
+    elif command -v konsole >/dev/null; then
+        exec konsole -e "$self" "$@"
+    fi
+    notify-send -a "Video Sıkıştır" -i dialog-error "Terminal bulunamadı" 2>/dev/null
+    exit 1
+fi
+
+if ! (($#)); then
+    sed -n '2,12s/^# \{0,1\}//p' "$self"
+    exit 2
+fi
+
+human() { numfmt --to=iec --suffix=B --format='%.1f' "$1"; }
+
+part=""
+trap '[[ -n $part ]] && rm -f -- "$part"; echo; echo "İptal edildi."; exit 130' INT TERM
+
+done_n=0 failed=()
+total=$#
+i=0
+for in in "$@"; do
+    ((i++))
+    name="${in##*/}"
+    dir="$(dirname -- "$in")"
+    if [[ $name == *.* ]]; then stem="${name%.*}" ext=".${name##*.}"; else stem="$name" ext=""; fi
+    out="$dir/$stem$SUFFIX$ext"
+
+    printf '\n\033[1;34m[%d/%d] %s\033[0m\n' "$i" "$total" "$name"
+    if [[ ! -f $in ]]; then
+        printf '\033[33m  dosya yok, atlandı\033[0m\n'; failed+=("$name"); continue
+    fi
+    if [[ $stem == *"$SUFFIX" ]]; then
+        printf '\033[90m  zaten sıkıştırılmış (%s), atlandı\033[0m\n' "$SUFFIX"; continue
+    fi
+
+    # Önce geçici dosyaya yaz: yarıda kalırsa eski çıktı bozulmasın
+    part="$dir/$stem$SUFFIX.part$ext"
+    if ffmpeg -nostdin -hide_banner -loglevel error -stats -y -i "$in" \
+        -vcodec "$CODEC" -crf "$CRF" "$part"; then
+        mv -f -- "$part" "$out"
+        part=""
+        before=$(stat -c %s -- "$in") after=$(stat -c %s -- "$out")
+        printf '\033[32m  %s → %s (%%%d)\033[0m  %s\n' "$(human "$before")" "$(human "$after")" \
+            $((after * 100 / (before > 0 ? before : 1))) "${out##*/}"
+        ((done_n++))
+    else
+        rm -f -- "$part"; part=""
+        printf '\033[31m  ffmpeg başarısız\033[0m\n'
+        failed+=("$name")
+    fi
+done
+
+echo
+if ((${#failed[@]})); then
+    msg="$done_n video sıkıştırıldı, ${#failed[@]} başarısız: ${failed[*]}"
+    printf '\033[1;31m%s\033[0m\n' "$msg"
+    notify-send -a "Video Sıkıştır" -i dialog-warning "Video Sıkıştır" "$msg" 2>/dev/null
+else
+    msg="$done_n video sıkıştırıldı"
+    printf '\033[1;32m%s\033[0m\n' "$msg"
+    notify-send -a "Video Sıkıştır" -i video-x-generic "Video Sıkıştır" "$msg" 2>/dev/null
+fi
+
+if [[ -n ${VIDEO_COMPRESS_WAIT:-} ]]; then
+    read -rp "Kapatmak için Enter'a bas..." _
+fi
+((${#failed[@]} == 0))

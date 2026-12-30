@@ -1,0 +1,56 @@
+# Anthropic'in resmi Claude Desktop .deb'ini pacman paketine çevirir.
+# modules/claude.sh çalıştırır: sürüm, adres ve sha256 imzası doğrulanmış apt
+# dizininden gelir ve ortam değişkeniyle verilir; burada elle güncellenecek bir şey yok.
+
+pkgname=claude-desktop   # CachyOS'takiyle aynı ad: depo öne geçerse pacman -Syu günceller
+pkgver=${CLAUDE_DESKTOP_VERSION:?modules/claude.sh üzerinden çalıştır}
+pkgrel=1
+pkgdesc="Official Claude AI desktop app from Anthropic"
+arch=('x86_64')
+url="https://claude.ai/download"
+license=('LicenseRef-Proprietary')
+# CachyOS paketinin bağımlılıkları. qemu, edk2-ovmf ve virtiofsd Cowork'ün sanal makinesi için
+depends=(alsa-lib at-spi2-core cairo dbus expat gcc-libs glib2 glibc gtk3 hicolor-icon-theme
+         libcap-ng libcups libdrm libnotify libseccomp libsecret libx11 libxcb libxcomposite
+         libxdamage libxext libxfixes libxkbcommon libxrandr libxtst mesa nspr nss pango socat
+         systemd-libs util-linux-libs virtiofsd xdg-desktop-portal xdg-utils
+         qemu-system-x86 edk2-ovmf)
+optdepends=('bubblewrap: sandboxing for built-in Claude Code sessions'
+            'gnome-keyring: credential storage via Secret Service (GNOME)'
+            'kwallet: credential storage (KDE Plasma)'
+            'libayatana-appindicator: system tray icon'
+            'libpipewire: screen sharing on Wayland'
+            'xdg-desktop-portal-gtk: portal backend for GTK desktops'
+            'xdg-desktop-portal-kde: portal backend for KDE Plasma')
+# Hazır Electron ikilileri: strip bozabilir
+options=(!strip !debug)
+source=("${CLAUDE_DESKTOP_URL:?}")
+sha256sums=("${CLAUDE_DESKTOP_SHA256:?}")
+
+package() {
+    local res=/usr/lib/claude-desktop/resources
+    tar -xf data.tar.* -C "$pkgdir"
+    rm -rf "$pkgdir/usr/share/lintian"
+    chmod 4755 "$pkgdir/usr/lib/claude-desktop/chrome-sandbox"
+
+    # .deb'in postinst betiği pacman'de çalışmaz; Arch'ta anlamlı olan adımları burada
+    install -Dm644 -t "$pkgdir/usr/share/gnome-shell/search-providers" \
+        "$pkgdir$res/gnome-search-provider/com.anthropic.Claude.search-provider.ini"
+    install -Dm644 -t "$pkgdir/usr/share/dbus-1/services" \
+        "$pkgdir$res/gnome-search-provider/com.anthropic.Claude.SearchProvider.service"
+    install -Dm644 -t "$pkgdir/usr/share/mime/packages" \
+        "$pkgdir$res/linux-mime/com.anthropic.Claude.xml"
+    if [[ -x $pkgdir$res/bin/ccd ]]; then
+        ln -s ../lib/claude-desktop/resources/bin/ccd "$pkgdir/usr/bin/ccd"
+    fi
+
+    # Uygulama Debian yollarını arar (/usr/bin/virtiofsd, /usr/share/OVMF/OVMF_CODE_4M.fd);
+    # Arch'ta /usr/share/OVMF -> edk2
+    ln -s ../lib/virtiofsd "$pkgdir/usr/bin/virtiofsd"
+    install -d "$pkgdir/usr/share/edk2"
+    ln -s x64/OVMF_CODE.4m.fd "$pkgdir/usr/share/edk2/OVMF_CODE_4M.fd"
+    ln -s x64/OVMF_VARS.4m.fd "$pkgdir/usr/share/edk2/OVMF_VARS_4M.fd"
+
+    install -Dm644 "$pkgdir/usr/share/doc/claude-desktop/copyright" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

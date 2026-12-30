@@ -1,0 +1,16 @@
+# Masaüstü uygulamaları: autoclicker, snapshots, sound-mixer.
+# Bilerek hiç crate yok: arayüz sistemdeki GTK3'e doğrudan bağlanır (src/gtk.rs).
+[package]
+name = "dotfiles-apps"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
